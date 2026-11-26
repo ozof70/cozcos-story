@@ -11,9 +11,12 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased}
 body.started{overflow-y:auto;overflow-x:hidden}
 html:has(body.started){overflow-y:auto}
-body::-webkit-scrollbar{width:0;height:0}
-body{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+html,body{scrollbar-width:none}
 #track{position:relative;width:1px;pointer-events:none}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
 #viewport{position:fixed;inset:0;z-index:2;pointer-events:none}
@@ -74,8 +77,8 @@ a.live{color:inherit}
 .ec-in{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;opacity:0}
 #eyecatch.run .ec-in{animation:ecin 1.9s var(--ease) forwards}
 @keyframes ecin{0%,18%{opacity:0;transform:scale(1.3)}30%,70%{opacity:1;transform:none}82%,100%{opacity:0;transform:scale(.9)}}
-.ec-no{font:900 34px/1 var(--sans);letter-spacing:.3em;color:#fff;background:#2a1650;padding:12px 26px;transform:skewX(-12deg)}
-.ec-ti{font:900 clamp(48px,8vw,110px)/1.1 var(--sans);color:#2a1650;-webkit-text-stroke:3px #2a1650;letter-spacing:.06em;text-shadow:6px 6px 0 var(--pink)}
+.ec-no{font:500 clamp(16px,1.6vw,24px)/1 var(--sans);letter-spacing:.5em;color:#fff;background:#2a1650;padding:12px 22px 12px 30px;border-radius:999px}
+.ec-ti{font:400 clamp(40px,5.6vw,84px)/1.25 var(--round);color:#2a1650;letter-spacing:.14em;padding:.15em .6em;background:rgba(255,255,255,.92);border-radius:24px;box-shadow:0 10px 0 rgba(42,22,80,.12)}
 
 /* visual novel dialog */
 #vn{position:fixed;z-index:5;left:50%;bottom:4vh;width:min(1180px,92vw);transform:translate(-50%,30px);opacity:0;transition:opacity .4s var(--ease),transform .5s var(--pop);pointer-events:none;
@@ -276,7 +279,6 @@ body.has-notes #vn{bottom:calc(4vh + 150px)}
 #ui{position:fixed;inset:0;z-index:6;pointer-events:none}
 #ui>*{pointer-events:auto}
 #chapter{position:absolute;left:24px;bottom:16px;font:700 13px/1 var(--round);letter-spacing:.2em;color:rgba(255,255,255,.7);pointer-events:none;text-shadow:0 1px 4px #000;transition:opacity .5s}
-#counter{position:absolute;right:66px;bottom:16px;font:700 13px/1 var(--serif);letter-spacing:.2em;color:rgba(255,255,255,.7);pointer-events:none;text-shadow:0 1px 4px #000}
 #progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15);pointer-events:none}
 #progress i{position:absolute;inset:0;background:linear-gradient(90deg,var(--pink),#b06bff);transform:scaleX(0);transform-origin:left}
 #scrollhint{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);display:grid;justify-items:center;gap:12px;font:700 18px/1 var(--round);letter-spacing:.25em;color:#fff;text-shadow:0 2px 10px #000;pointer-events:none;transition:opacity .6s;opacity:0}
@@ -287,7 +289,11 @@ body.started #scrollhint.gone{opacity:0}
 @keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
 #helpBtn{position:absolute;right:16px;bottom:10px;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(42,22,80,.7);color:#fff;font:700 15px var(--round);cursor:pointer;opacity:.6}
 #helpBtn:hover{opacity:1}
-body.idle #helpBtn,body.idle #chapter,body.idle #counter{opacity:0}
+#playBtn{position:absolute;right:60px;bottom:10px;height:34px;padding:0 16px;border-radius:99px;border:2px solid rgba(255,255,255,.5);background:rgba(42,22,80,.75);color:#fff;font:700 14px var(--round);letter-spacing:.15em;cursor:pointer;opacity:.75;display:flex;align-items:center;gap:8px;transition:opacity .3s,background .3s}
+#playBtn i{font-style:normal;font-size:12px}
+#playBtn:hover,#playBtn.on{opacity:1}
+#playBtn.on{background:var(--pink);border-color:#fff}
+body.idle #helpBtn,body.idle #chapter,body.idle #playBtn:not(.on){opacity:0}
 .panel{position:fixed;z-index:8;background:rgba(20,16,44,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
 .notes{left:0;right:0;bottom:0;padding:20px 30px 24px;display:grid;grid-template-columns:1fr auto;gap:20px;border-top:3px solid var(--pink);min-height:130px}
 .notes p{margin:0;font:500 20px/1.7 var(--round);max-width:85ch}

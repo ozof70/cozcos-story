@@ -1,5 +1,7 @@
 import { scenes, W, H } from './scenes.js';
 import { slides } from './slides.js';
+import { createCompositor } from './compositor.js';
+import Lenis from './vendor/lenis.mjs';
 
 /* ============================================================
    COz Cos — scroll-driven anime story.
@@ -20,40 +22,55 @@ const TOTAL = beatList.length;
 /* ============================================================
    CANVAS
    ============================================================ */
-const cv = $('#scene'), g = cv.getContext('2d');
-const off = document.createElement('canvas'), og = off.getContext('2d');
+const cv = $('#scene');
+const comp = createCompositor(cv);                 // WebGL: gl-transitions + post FX
+const g2 = comp ? null : cv.getContext('2d');      // fallback without WebGL
+const cA = document.createElement('canvas'), gA = cA.getContext('2d');
+const cB = document.createElement('canvas'), gB = cB.getContext('2d');
 let dpr = 1, cover = 1, ox = 0, oy = 0, E = { x0: 0, y0: 0, x1: W, y1: H }, vh = innerHeight;
 const sceneCache = {}, sceneState = {};
 const getScene = (name) => sceneCache[name] || (sceneCache[name] = scenes[name]());
 
 function layout() {
   const w = innerWidth, h = innerHeight; vh = h;
-  dpr = Math.min(devicePixelRatio || 1, 1.5);
-  cv.width = off.width = Math.round(w * dpr); cv.height = off.height = Math.round(h * dpr);
+  dpr = Math.min(devicePixelRatio || 1, 1.25);
+  cv.width = cA.width = cB.width = Math.round(w * dpr); cv.height = cA.height = cB.height = Math.round(h * dpr);
   cover = Math.max(w / W, h / H); ox = (w - W * cover) / 2; oy = (h - H * cover) / 2;
   E = { x0: -ox / cover, y0: -oy / cover, x1: (w - ox) / cover, y1: (h - oy) / cover };
   $('#frame').style.transform = `scale(${Math.min(w / W, h / H)}) translate(-50%,-50%)`;
   $('#track').style.height = `${(TOTAL - 1) * BEAT_VH * 100 + 100}vh`;
 }
-function paint(ctx, name, beat, t) {
+function paint(ctx, name, beat, t, z = 1) {
   const st = sceneState[name] || (sceneState[name] = { beat, t0: t });
   if (st.beat !== beat) { st.beat = beat; st.t0 = t; }
-  ctx.setTransform(dpr * cover, 0, 0, dpr * cover, dpr * ox, dpr * oy);
+  const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  ctx.transform(dpr * cover, 0, 0, dpr * cover, dpr * ox, dpr * oy);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
   getScene(name)(ctx, t, { beat, bt: t - st.t0, E });
 }
+/* slow camera push through each slide (Ken Burns tied to scroll) */
+const push = (i, p) => 1 + .06 * clamp((p - starts[i] + .5) / (slides[i].beats + .5));
+
 function drawBackground(p, t) {
   const i0 = clamp(Math.floor(p), 0, TOTAL - 1), i1 = clamp(i0 + 1, 0, TOTAL - 1), f = p - i0;
   const A = beatList[i0], B = beatList[i1];
   const sa = slides[A.i].scene, sb = slides[B.i].scene;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  const k = sa !== sb ? smooth(.35, .95, f) : 0;
-  if (k <= 0) { paint(g, sa, A.b, t); return; }
-  if (k >= 1) { paint(g, sb, B.b, t); return; }
-  paint(g, sa, A.b, t);
-  og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, off.width, off.height);
-  paint(og, sb, B.b, t);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.drawImage(off, 0, 0); g.globalAlpha = 1;
+  const k = sa !== sb ? smooth(.06, .97, f) : 0;
+  const one = (S, i, beat) => { paint(gA, S, beat, t, push(i, p)); };
+  if (k <= 0 || k >= 1) {
+    const [S, X] = k >= 1 ? [sb, B] : [sa, A];
+    one(S, X.i, X.b);
+    if (comp) comp.draw({ a: cA, time: t });
+    else { g2.setTransform(1, 0, 0, 1, 0, 0); g2.drawImage(cA, 0, 0); }
+    return;
+  }
+  paint(gA, sa, A.b, t, push(A.i, p));
+  paint(gB, sb, B.b, t, push(B.i, p));
+  const sB = slides[B.i];
+  if (comp) comp.draw({ a: cA, b: cB, name: sB.tin || 'Fade', progress: k, params: sB.tinParams, time: t, ab: .014 * Math.sin(k * Math.PI) });
+  else { g2.setTransform(1, 0, 0, 1, 0, 0); g2.globalAlpha = 1; g2.drawImage(cA, 0, 0); g2.globalAlpha = k; g2.drawImage(cB, 0, 0); g2.globalAlpha = 1; }
 }
 
 /* ============================================================
@@ -103,15 +120,20 @@ function setSlideBeat(i, b, delay = 0) {
   el.querySelectorAll('[data-b]').forEach(n => n.classList.toggle('on', b >= 0 && +n.dataset.b <= b));
   el.querySelectorAll('[data-only]').forEach(n => n.classList.toggle('on', +n.dataset.only === b));
   el.querySelectorAll('[data-count]').forEach(n => { const host = n.closest('[data-b],[data-only]'); countUp(n, b >= 0 && (!host || host.classList.contains('on')), (entering ? delay : 0) + 300); });
+  if (entering && window.gsap && window.ScrambleTextPlugin) el.querySelectorAll('.tag-line').forEach(n => {
+    const txt = n._txt || (n._txt = n.textContent);
+    window.gsap.fromTo(n, { scrambleText: { text: '' } }, { duration: 1.1, delay: (entering ? delay : 0) / 1000 + .15, scrambleText: { text: txt, chars: '✦★☆♡COZCOS', speed: .6, revealDelay: .25 } });
+  });
   if (entering && slides[i].enter) slides[i].enter(el);
 }
 
 /* visual-novel dialog with typewriter */
 const vn = $('#vn'), vnName = $('#vn .name'), vnText = $('#vn .text');
-let typeTimer = null, fullText = '';
+let typeTimer = null, fullText = '', typing = false;
 function say(line, delay = 0) {
-  clearTimeout(typeTimer);
+  clearTimeout(typeTimer); typing = false;
   if (!line) { vn.classList.remove('on'); return; }
+  typing = true;
   const narr = line.who === '旁白';
   vn.classList.add('on'); vn.classList.toggle('narr', narr);
   vnName.textContent = line.who; fullText = line.text; vnText.textContent = ''; vn.classList.remove('done');
@@ -119,7 +141,7 @@ function say(line, delay = 0) {
   const step = () => {
     i++; vnText.textContent = fullText.slice(0, i);
     if (i < fullText.length) { const ch = fullText[i - 1]; typeTimer = setTimeout(step, '，。、？！…—'.includes(ch) ? 140 : 38); }
-    else vn.classList.add('done');
+    else { vn.classList.add('done'); typing = false; }
   };
   typeTimer = setTimeout(step, delay + 250);
 }
@@ -142,18 +164,24 @@ function update(pp) {
   // slide visibility: cross-dissolve around slide boundaries, small parallax drift
   slides.forEach((s, i) => {
     const a = starts[i], e = a + s.beats;
-    const o = i === 0 ? 1 - smooth(e - .5, e - .12, pp) : smooth(a - .55, a - .15, pp) * (1 - smooth(e - .5, e - .12, pp));
-    const el = els[i];
-    if (o <= .001) { if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; el.style.opacity = 0; } if (el._beat !== -1 && (pp < a - 1 || pp > e + .5)) setSlideBeat(i, -1); return; }
+    const oin = i === 0 ? 1 : smooth(a - .3, a + .02, pp), oout = 1 - smooth(e - .62, e - .3, pp);
+    const o = Math.min(oin, oout), el = els[i];
+    if (o <= .001) {
+      if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; el.style.opacity = 0; }
+      if (el._beat !== -1 && (pp < a - .3 || pp > e + .5)) setSlideBeat(i, -1);
+      return;
+    }
     el.style.visibility = 'visible'; el.style.opacity = o;
-    const drift = (pp - (a + s.beats / 2 - .5)) * -18;
-    el.style.transform = `translateY(${drift.toFixed(1)}px)`;
-    const lb = clamp(Math.floor(pp + .45) - a, 0, s.beats - 1);
-    setSlideBeat(i, lb, slides[i].ep && i !== activeSlide() ? 0 : 0);
+    const sc = oout < 1 ? 1 + (1 - oout) * .12 : 1 - (1 - oin) * .08;
+    const blur = (1 - o) * 10, drift = (pp - (a + s.beats / 2 - .5)) * -16;
+    el.style.transform = `translateY(${drift.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    el.style.filter = blur > .3 ? `blur(${blur.toFixed(1)}px)` : '';
+    const lb = clamp(Math.floor(pp + .35) - a, 0, s.beats - 1);
+    if (pp < a && o < .3) setSlideBeat(i, -1); else setSlideBeat(i, lb);
   });
 
   // active beat → dialog, eyecatch, labels
-  const ab = clamp(Math.floor(pp + .45), 0, TOTAL - 1);
+  const ab = clamp(Math.floor(pp + .2), 0, TOTAL - 1);
   if (ab !== active) {
     const prevSlide = active >= 0 ? beatList[active].i : -1;
     active = ab;
@@ -162,7 +190,6 @@ function update(pp) {
     if (i !== prevSlide && s.ep && i > prevSlide && b === 0) { eyecatch(s); delay = 1300; els[i].style.setProperty('--d0', delay + 'ms'); }
     say(s.lines && s.lines[b], delay);
     $('#chapter').textContent = s.ch + (s.ep ? '　' + s.ep : '');
-    $('#counter').textContent = `${i + 1} / ${slides.length}`;
     history.replaceState(null, '', `#${i + 1}` + (b ? `.${b + 1}` : ''));
     updateNotes();
   }
@@ -171,21 +198,50 @@ function update(pp) {
 }
 const activeSlide = () => (active >= 0 ? beatList[active].i : 0);
 
+const lenis = new Lenis({ lerp: .08, wheelMultiplier: .85, touchMultiplier: 1.4 });
 let last = performance.now();
 function loop(now) {
+  lenis.raf(now);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   p = readP();
-  pSmooth += (p - pSmooth) * (1 - Math.exp(-dt * 9));
+  pSmooth += (p - pSmooth) * (1 - Math.exp(-dt * 18));
   if (Math.abs(p - pSmooth) < .0005) pSmooth = p;
   update(pSmooth);
   drawBackground(pSmooth, now / 1000);
+  tickControl(now);
   requestAnimationFrame(loop);
 }
 
 /* jump helpers (keyboard / overview) */
-const scrollToBeat = (k, smoothScroll = true) => scrollTo({ top: clamp(k, 0, TOTAL - 1) * vh * BEAT_VH, behavior: smoothScroll ? 'smooth' : 'auto' });
-const nextBeat = () => scrollToBeat(Math.floor(readP() + .05) + 1);
-const prevBeat = () => scrollToBeat(Math.ceil(readP() - .05) - 1);
+const scrollToBeat = (k, smoothScroll = true) => lenis.scrollTo(clamp(k, 0, TOTAL - 1) * vh * BEAT_VH, smoothScroll ? { duration: 1.6 } : { immediate: true });
+/* ---------- step controller: one click = one beat, never skipping an animation ---------- */
+const easeIO = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let lockUntil = 0, pending = 0, target = null;
+const ready = () => performance.now() > lockUntil && !typing && target === null && Math.abs(readP() - pSmooth) < .01;
+function step(dir) {
+  const cur = Math.round(readP()), k = clamp(cur + dir, 0, TOTAL - 1);
+  if (k === cur) return false;
+  const A = beatList[cur], B = beatList[k];
+  const cross = slides[A.i].scene !== slides[B.i].scene;
+  const ep = dir > 0 && slides[B.i].ep && B.b === 0;
+  const dur = cross ? 2.6 : 1.3;
+  target = k;
+  lenis.scrollTo(k * vh * BEAT_VH, { duration: dur, easing: easeIO, lock: true, onComplete: () => { target = null; } });
+  lockUntil = performance.now() + dur * 1000 + (ep ? 1500 : 0) + 900;   // + text reveal time
+  return true;
+}
+function request(dir) { if (ready()) step(dir); else pending = dir; }   // a too-fast click waits its turn
+const nextBeat = () => request(1);
+const prevBeat = () => request(-1);
+let autoHold = 0;
+function tickControl(now) {
+  if (target !== null && performance.now() > lockUntil + 1500) target = null;   // safety
+  if (pending && ready()) { const d = pending; pending = 0; step(d); }
+  if (!auto) return;
+  if (!ready()) { autoHold = 0; return; }
+  if (!autoHold) { autoHold = now + (vn.classList.contains('on') ? 2600 : 3200); return; }
+  if (now > autoHold) { autoHold = 0; if (!step(1)) setAuto(false); }
+}
 
 /* before/after drag */
 document.querySelectorAll('.ba').forEach(ba => {
@@ -197,7 +253,7 @@ document.querySelectorAll('.ba').forEach(ba => {
 });
 
 /* ---------- panels ---------- */
-let notesEl = null, overEl = null, helpEl = null, auto = null;
+let notesEl = null, overEl = null, helpEl = null, auto = false;
 function panel(cls, html) { const d = document.createElement('div'); d.className = 'panel ' + cls; d.innerHTML = html; document.body.appendChild(d); return d; }
 function updateNotes() {
   if (!notesEl || active < 0) return;
@@ -214,19 +270,27 @@ function toggleOverview() {
 }
 function toggleHelp() {
   if (helpEl) { helpEl.remove(); helpEl = null; return; }
-  helpEl = panel('help', [['往下讀', '滑鼠滾輪 / 觸控板 / 手指往上滑'], ['下一段 / 上一段', '↓ ↑ 或 → ←'], ['全螢幕', 'F'], ['講者備忘稿', 'N'], ['所有場景', 'O'], ['自動播放', 'A'], ['黑幕', 'B'], ['開頭 / 結尾', 'Home / End']].map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''));
+  helpEl = panel('help', [['下一段', '點一下畫面 / → / 空白鍵 / 簡報筆'], ['上一段', '點畫面左側 / ←'], ['自由瀏覽', '滑鼠滾輪 / 觸控板 / 手指滑動'], ['播放 / 暫停', '右下角按鈕 或 A'], ['全螢幕', 'F'], ['講者備忘稿', 'N'], ['所有場景', 'O'], ['黑幕', 'B'], ['開頭 / 結尾', 'Home / End']].map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''));
   helpEl.addEventListener('click', e => e.stopPropagation());
 }
 let toastT;
 function toast(msg) { let t = $('.toast'); if (!t) t = panel('toast', ''); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; }, 1600); }
 $('#helpBtn').addEventListener('click', e => { e.stopPropagation(); toggleHelp(); });
-function toggleAuto() {
-  if (auto) { cancelAnimationFrame(auto); auto = null; toast('已停止自動播放'); return; }
-  let prevT = performance.now();
-  const step = (t) => { const d = (t - prevT) / 1000; prevT = t; scrollBy(0, vh * BEAT_VH * d / 6); if (readP() >= TOTAL - 1) { auto = null; return; } auto = requestAnimationFrame(step); };
-  auto = requestAnimationFrame(step); toast('自動播放中（再按 A 停止）');
+const playBtn = $('#playBtn');
+function setAuto(on) {
+  auto = on; autoHold = 0;
+  playBtn.classList.toggle('on', on); playBtn.innerHTML = on ? '<i>❚❚</i> 暫停' : '<i>▶</i> 播放';
+  if (on && !started) start();
 }
-addEventListener('wheel', () => { if (!started) start(); else if (auto) toggleAuto(); }, { passive: true });
+const toggleAuto = () => setAuto(!auto);
+playBtn.addEventListener('click', e => { e.stopPropagation(); toggleAuto(); });
+addEventListener('wheel', () => { if (!started) start(); else if (auto) setAuto(false); }, { passive: true });
+/* click / tap anywhere = next beat (left edge = back) */
+addEventListener('click', (e) => {
+  if (!started) return;
+  if (e.target.closest('a,button,.panel,.live,#progress,#loader')) return;
+  if (e.clientX < innerWidth * .18) prevBeat(); else nextBeat();
+});
 addEventListener('touchmove', () => { if (!started) start(); }, { passive: true });
 
 addEventListener('keydown', (e) => {
@@ -270,6 +334,7 @@ function start() {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3500))]); } catch (e) { }
   bar.style.width = '70%';
   await Promise.all(['hero', 'before', 'after', 'logo', 'founder'].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `assets/img/${n}.webp`; })));
+  if (comp) comp.warm([...new Set(slides.map(s => s.tin).filter(Boolean)), 'Fade']);
   bar.style.width = '100%';
   loader.classList.add('ready');
   if (location.hash.length > 1) start();

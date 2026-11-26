@@ -24,23 +24,24 @@ export const slides = [
   ch: 'OPENING', title: '讓 Cosplay 成為每個人都能開始的夢', scene: 'night', beats: 2,
   html: `
   <div class="abs center" style="left:0;right:0;top:170px">
-    <div class="tag-line" data-b="0">COz Cos 原創企劃　✦　TEAM COZY</div>
+    <div class="tag-line" data-b="0">第十一屆台積電青年築夢計畫　✦　TEAM COZY</div>
     <h1 class="anime-title split" data-b="0" style="margin-top:34px">讓 Cosplay<br>成為每個人<span class="pk">都能開始的夢</span></h1>
     <p class="sub" data-b="1" style="margin-top:40px">Bring Your Character to Life.</p>
+    <p class="shout sm" data-b="1" style="margin-top:22px">幫每一位<span class="pk">素人</span>，圓一個角色夢。</p>
   </div>`,
-  lines: [null, N('旁白', '這是一個關於「成為」的故事。')],
+  lines: [null, N('旁白', '這是一個關於「成為」的故事——也是一個幫素人圓夢的故事。')],
   notes: ['（燈暗，等流星劃過）', '這是一個關於「成為」的故事——一個女孩，怎麼成為自己；以及一群人，怎麼幫別人成為夢想中的角色。'],
 },
 
 /* ───────────── EP1 ───────────── */
 {
-  ch: '第一話', ep: '偏鄉的第一名', title: '偏鄉的第一名', scene: 'countryside', beats: 2,
+  ch: '第一話', ep: '偏鄉的第一名', title: '偏鄉的第一名', scene: 'countryside', tin: 'CloudDive', beats: 2,
   html: `<div class="ep-corner" data-b="0"><b>第一話</b>偏鄉的第一名</div>`,
   lines: [N('旁白', '故事的主角，是我們的創辦人沂萱。她在偏鄉長大，成績總是名列前茅。', 'happy'), N('旁白', '國中那年，她離開家鄉，進城讀書。')],
   notes: ['我們的故事從一個偏鄉女孩開始。她從小名列前茅。', '國中那年，她離開家鄉，到城市求學。'],
 },
 {
-  ch: '第一話', title: '雨中的城市', scene: 'cityRain', beats: 3,
+  ch: '第一話', title: '雨中的城市', scene: 'cityRain', tin: 'RainPuddle', beats: 3,
   html: `
   <div class="bubble think abs" data-only="1" style="left:880px;top:200px;width:430px">我是不是……<br>一點價值都沒有？</div>`,
   lines: [
@@ -53,7 +54,7 @@ export const slides = [
 
 /* ───────────── EP2 ───────────── */
 {
-  ch: '第二話', ep: '相遇', title: '相遇', scene: 'encounter', beats: 3,
+  ch: '第二話', ep: '相遇', title: '相遇', scene: 'encounter', tin: 'EyeBlink', beats: 3,
   html: `<div class="ep-corner" data-b="0"><b>第二話</b>相遇</div>`,
   lines: [
     N('旁白', '直到某一天，她遇見了動漫，和 Cosplay。', 'surprise'),
@@ -63,7 +64,7 @@ export const slides = [
   notes: ['直到她接觸了動漫與 Cosplay。', '為了完成一個角色，她第一次主動向陌生人請教。', '學化妝、找服裝、整理假髮、面對鏡頭——每一次完成角色，都是一次跨出舒適圈。'],
 },
 {
-  ch: '第二話', title: '變身', scene: 'henshin', beats: 2,
+  ch: '第二話', title: '變身', scene: 'henshin', tin: 'GlitterDissolve', tinParams: { glint: [1, .8, .92] }, beats: 2,
   html: `
   <div class="hero-cut" data-b="0"><img src="${img('hero')}" alt="Cosplay 角色"></div>
   <div class="abs center" data-b="1" style="left:0;right:0;top:640px">
@@ -75,7 +76,7 @@ export const slides = [
 
 /* ───────────── EP3 ───────────── */
 {
-  ch: '第三話', ep: '深夜的地下黨', title: '深夜的地下黨', scene: 'midnight', beats: 3,
+  ch: '第三話', ep: '深夜的地下黨', title: '深夜的地下黨', scene: 'midnight', tin: 'Nightfall', beats: 3,
   html: `
   <div class="ep-corner" data-b="0"><b>第三話</b>深夜的地下黨</div>
   <div class="bubble shout-b abs d1" data-b="1" style="left:900px;top:430px">玩 Cosplay？不務正業啦。</div>
@@ -89,7 +90,7 @@ export const slides = [
   notes: ['高中時，她決定以 Cosplay 為志向。她看過很多被家人反對、只能半夜偷偷化妝的「地下黨」。', '也聽過很多冷嘲熱諷：不務正業、沒有未來。', '所以她決定：不放棄熱愛，也不放棄學業。'],
 },
 {
-  ch: '第三話', title: '一個人北漂', scene: 'taipei', beats: 3,
+  ch: '第三話', title: '一個人北漂', scene: 'taipei', tin: 'WhipPan', beats: 3,
   html: `
   <div class="abs" style="left:110px;top:120px;width:700px">
     <div class="tag-line" data-b="0">大學・北漂</div>
@@ -103,7 +104,7 @@ export const slides = [
   notes: ['大學時，她一個人北漂到台北，考上政大。', '在陌生的城市，陪著她的是一直沒放下的 Cosplay。', '她決定，要讓熱愛成為真正的專業。'],
 },
 {
-  ch: '第三話', title: '熱愛可以成為專業', scene: 'victory', beats: 2,
+  ch: '第三話', title: '熱愛可以成為專業', scene: 'victory', tin: 'SpeedLines', tinParams: { lineColor: [1, .95, .85, 1] }, beats: 2,
   html: `
   <div class="abs" style="left:110px;top:120px;width:760px">
     <div class="tag-line" data-b="0">ACHIEVEMENT UNLOCKED</div>
@@ -124,7 +125,7 @@ export const slides = [
 
 /* ───────────── EP4 ───────────── */
 {
-  ch: '第四話', ep: '美人魚', title: '美人魚', scene: 'underwater', beats: 3,
+  ch: '第四話', ep: '美人魚', title: '美人魚', scene: 'underwater', tin: 'WaterDrop', beats: 3,
   html: `<div class="ep-corner" data-b="0"><b>第四話</b>美人魚</div>`,
   lines: [
     N('客人', '小時候難過時，我會看動畫裡的美人魚，靠唱歌打敗壞人。她們是陪我長大的英雄。'),
@@ -134,7 +135,7 @@ export const slides = [
   notes: ['曾有一位客人告訴我們：小時候難過時，她會看動畫裡的美人魚靠唱歌戰勝壞人。', '多年後她出社會工作，透過我們的服務，第一次完成了成為那個角色的願望。', '她說，那就像長大後的自己，終於回去抱了抱小時候的自己。'],
 },
 {
-  ch: '第四話', title: '留在想像裡的願望', scene: 'dawnLanterns', beats: 2,
+  ch: '第四話', title: '留在想像裡的願望', scene: 'dawnLanterns', tin: 'SkyLanterns', beats: 2,
   html: `
   <div class="abs center" style="left:120px;right:120px;top:250px">
     <p class="shout sm split" data-b="0">許多人都曾被一部動畫、一款遊戲、<br>一個角色陪伴過。</p>
@@ -146,7 +147,7 @@ export const slides = [
 
 /* ───────────── EP5 ───────────── */
 {
-  ch: '第五話', ep: '三道門檻', title: '三道門檻', scene: 'boss', beats: 4,
+  ch: '第五話', ep: '三道門檻', title: '三道門檻', scene: 'boss', tin: 'LightningFlash', beats: 4,
   html: `
   <div class="ep-corner" data-b="0"><b>第五話</b>三道門檻</div>
   <div class="abs center" style="left:0;right:0;top:90px"><p class="warn" data-b="0">⚠ WARNING ⚠　「想試試看」與「真的做得到」之間</p></div>
@@ -161,7 +162,7 @@ export const slides = [
 
 /* ───────────── EP6 ───────────── */
 {
-  ch: '第六話', ep: 'COz Cos 誕生', title: 'COz Cos 誕生', scene: 'shinkai', beats: 3,
+  ch: '第六話', ep: 'COz Cos 誕生', title: 'COz Cos 誕生', scene: 'shinkai', tin: 'LensFlare', tinParams: { color: [1, .62, .82] }, beats: 3,
   html: `
   <div class="ep-corner light" data-b="0"><b>第六話</b>COz Cos 誕生</div>
   <div class="logo-badge" data-b="1"><img src="${img('logo')}" alt="COz Cos logo"></div>
@@ -172,12 +173,12 @@ export const slides = [
   lines: [
     N('沂萱', '那就由我們，把這三道牆拆掉吧。'),
     N('旁白', '於是，COz Cos 誕生了！', 'happy'),
-    N('旁白', '新北鶯歌、台中南屯。把妝娘、攝影、服裝、假髮與修圖，整合成一個窗口——你只要說出「想成為誰」。'),
+    N('旁白', '我們最想幫的，是從沒碰過 Cosplay 的素人。妝娘、攝影、服裝、假髮、修圖整合成一個窗口——你只要說出「想成為誰」。'),
   ],
   notes: ['所以我們決定，把這三道牆拆掉。', '這就是 COz Cos。', '我們在新北鶯歌和台中南屯，把分散的妝娘、攝影、服裝、假髮和修圖整合成一個窗口。客人只要說出想成為誰。'],
 },
 {
-  ch: '第六話', title: '五步驟，完成第一次', scene: 'quest', beats: 2,
+  ch: '第六話', title: '五步驟，完成第一次', scene: 'quest', tin: 'ComicPanels', beats: 2,
   html: `
   <div class="abs" style="left:110px;top:80px">
     <div class="tag-line dark" data-b="0">QUEST　✦　第一次 Cosplay</div>
@@ -195,7 +196,7 @@ export const slides = [
   notes: ['五個步驟：角色諮詢、方案與合約、到店妝髮、全程引導拍攝、後製交付與回訪。每一步，都對應拆掉一道門檻。', '完整體驗 3,999 元起，大約 3 小時，約是同類一條龍服務起價的六成。'],
 },
 {
-  ch: '第六話', title: '3 小時的變身', scene: 'henshin', beats: 1,
+  ch: '第六話', title: '3 小時的變身', scene: 'henshin', tin: 'BloomDissolve', tinParams: { tint: [1, .8, .92] }, beats: 1,
   html: `
   <div class="abs" style="left:110px;top:200px;width:620px">
     <div class="tag-line" data-b="0">BEFORE → AFTER</div>
@@ -212,10 +213,10 @@ export const slides = [
   notes: ['同一位顧客，從來沒接觸過 Cosplay，大約 3 小時，完成角色妝造和拍攝。（拖曳中間的線，現場比對）'],
 },
 {
-  ch: '第六話', title: '100+ 位素人的第一次', scene: 'gallery', beats: 1,
+  ch: '第六話', title: '100+ 位素人的第一次', scene: 'gallery', tin: 'Blossom', beats: 1,
   html: `
   <div class="abs" style="left:110px;top:70px">
-    <h2 class="anime-title sm dark-stroke split" data-b="0"><span class="pk">100+</span> 位素人，第一次就變身成功。</h2>
+    <h2 class="anime-title sm dark-stroke split" data-b="0"><span class="pk">100+</span> 位素人，圓了第一個角色夢。</h2>
   </div>
   <div class="gal" data-b="0"><div class="gal-in">
     ${[0, 1].map(r => `<div class="row ${r ? 'r2' : ''}">${[0, 1].map(() => [...Array(7)].map((_, i) => `<div class="pc"><img src="${img('g' + String(r * 7 + i + 1).padStart(2, '0'))}" alt="" loading="lazy"></div>`).join('')).join('')}</div>`).join('')}
@@ -226,7 +227,7 @@ export const slides = [
 
 /* ───────────── EP7 ───────────── */
 {
-  ch: '第七話', ep: '戰績報告', title: '戰績報告', scene: 'status', beats: 2,
+  ch: '第七話', ep: '戰績報告', title: '戰績報告', scene: 'status', tin: 'Halftone', tinParams: { paper: [1, .96, .98, 1] }, beats: 2,
   html: (() => {
     const v = [25718, 45072, 66954, 22976, 109602, 133098], m = ['3月', '4月', '5月', '6月', '7月', '8月'];
     const X = (i) => 60 + i * 118, Y = (val) => 330 - val / 140000 * 290;
@@ -266,7 +267,7 @@ export const slides = [
 
 /* ───────────── EP8 ───────────── */
 {
-  ch: '第八話', ep: '一套衣服的旅程', title: '一套衣服的旅程', scene: 'cycle', beats: 3,
+  ch: '第八話', ep: '一套衣服的旅程', title: '一套衣服的旅程', scene: 'cycle', tin: 'WatercolorDissolve', beats: 3,
   html: `
   <div class="ep-corner light" data-b="0"><b>第八話</b>一套衣服的旅程</div>
   <div class="abs" style="left:110px;top:150px;width:640px">
@@ -296,7 +297,7 @@ export const slides = [
 
 /* ───────────── EP9 ───────────── */
 {
-  ch: '第九話', ep: '夥伴', title: '夥伴', scene: 'party', beats: 2,
+  ch: '第九話', ep: '夥伴', title: '夥伴', scene: 'party', tin: 'CardDeal', beats: 2,
   html: `
   <div class="ep-corner" data-b="0"><b>第九話</b>夥伴</div>
   <div class="abs center" style="left:0;right:0;top:100px"><div class="tag-line" data-b="0">PARTY MEMBERS</div></div>
@@ -315,7 +316,7 @@ export const slides = [
 
 /* ───────────── NEXT SEASON ───────────── */
 {
-  ch: '下一季預告', ep: '先把根扎穩', title: '下一季預告', scene: 'sunrise', beats: 2,
+  ch: '下一季預告', ep: '先把根扎穩', title: '下一季預告', scene: 'sunrise', tin: 'BookFlip', beats: 2,
   html: `
   <div class="abs center" style="left:0;right:0;top:70px">
     <div class="tag-line" data-b="0">NEXT SEASON　✦　12 個月築夢計畫</div>
@@ -326,7 +327,7 @@ export const slides = [
       `<div class="ss d${i + 1}" data-b="0"><div class="sw">${w}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}
   </div>
   <div class="goals" data-b="1">
-    <div><b>100+ → <em>350+</em></b><span>累計服務顧客</span></div>
+    <div><b>100+ → <em>350+</em></b><span>圓夢顧客｜素人首次體驗 ≥ 60%</span></div>
     <div><b>15% → <em>20%</em></b><span>回購與轉購率</span></div>
     <div><b><em>300</em> 人次</b><span>二手裝備使用／租借</span></div>
     <div><b><em>40+</em> 支</b><span>短影音與顧客故事</span></div>
@@ -335,7 +336,7 @@ export const slides = [
   notes: ['下一季，我們要做的不是急著擴張，而是先把根扎穩：建立 SOP 與系統、培訓人才、試行共享衣櫃、增員。第二年以營收自籌，四項條件都達標才擴張。', '12 個月後：顧客 350 位以上、回購率 20%、二手裝備使用 300 人次、40 支以上的顧客故事。'],
 },
 {
-  ch: '下一季預告', title: '裝備清單：80 萬', scene: 'shop', beats: 2,
+  ch: '下一季預告', title: '裝備清單：80 萬', scene: 'shop', tin: 'SplitFlap', beats: 2,
   html: `
   <div class="abs" style="left:110px;top:90px">
     <div class="tag-line" data-b="0">EQUIPMENT　✦　築夢資金</div>
@@ -353,7 +354,7 @@ export const slides = [
 
 /* ───────────── ENDING ───────────── */
 {
-  ch: 'ENDING', title: '原來我也做得到', scene: 'night', beats: 3,
+  ch: 'ENDING', title: '原來我也做得到', scene: 'night', tin: 'FilmBurn', beats: 3,
   html: `
   <div class="abs center" data-only="0" style="left:100px;right:100px;top:260px">
     <p class="say light" style="font-size:30px">COz Cos 想做的，不只是一次妝髮與攝影。<br>而是讓一件原本遙不可及的事，變成——</p>
@@ -362,7 +363,7 @@ export const slides = [
   <div data-only="1">
     <div class="abs" style="left:110px;top:140px;width:760px">
       <div class="tag-line">JOIN THE PARTY</div>
-      <h2 class="anime-title sm" style="margin-top:20px">一起把夢，<br>交給<span class="pk">更多人</span>。</h2>
+      <h2 class="anime-title sm" style="margin-top:20px">一起幫更多<span class="pk">素人</span>，<br>圓夢。</h2>
       <div class="asks">
         <div><b>專業人才</b><span>妝造・攝影夥伴加入</span></div>
         <div><b>品牌曝光</b><span>讓更多素人認識我們，歡迎來體驗</span></div>
@@ -375,13 +376,13 @@ export const slides = [
     <div class="credits"><div class="roll">
       <p class="cr-h">COz Cos</p>
       <p><span>原作・CEO・妝娘</span>陳沂萱</p><p><span>攝影・毛娘</span>張又心</p><p><span>COO・CTO</span>蕭志紘</p><p><span>行政・行銷</span>李欣芮</p><p><span>諮詢顧問</span>許盛凱</p>
-      <p><span>演出</span>100+ 位第一次 Cosplay 的你</p><p><span>據點</span>新北鶯歌・台中南屯</p>
+      <p><span>演出</span>100+ 位圓夢的素人</p><p><span>據點</span>新北鶯歌・台中南屯</p>
       <p class="cr-h sm">謝謝觀看</p>
     </div></div>
     <div class="abs center" style="left:0;right:0;top:700px">
       <img src="${img('logo-white')}" alt="" style="height:90px;opacity:.95">
       <p class="say light" style="margin-top:10px;letter-spacing:.15em"><a class="live" href="https://cozcos.com" target="_blank" rel="noopener">cozcos.com</a>　・　IG @cozcos_cosplay</p>
-      <p class="tbc">To be continued…</p>
+      <p class="tbc">下一個圓夢的素人，可能就是你。</p>
     </div>
   </div>`,
   lines: [null, N('沂萱', '我們曾經因為 Cosplay 找回自己。現在，想把這個機會，穩穩地、長久地交給更多人。'), null],
@@ -390,7 +391,7 @@ export const slides = [
 
 /* ───────────── APPENDIX ───────────── */
 {
-  ch: '附錄', title: '商店：價目表', scene: 'shop', beats: 1,
+  ch: '附錄', title: '商店：價目表', scene: 'shop', tin: 'Fade', beats: 1,
   html: `
   <div class="abs" style="left:110px;top:80px"><div class="tag-line" data-b="0">SHOP　✦　附錄 Q&amp;A</div><h2 class="anime-title sm" data-b="0" style="margin-top:16px">價目表</h2></div>
   <div class="win abs prices" data-b="0" style="left:110px;top:250px;width:1000px">

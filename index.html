@@ -34,9 +34,9 @@
 
 <div id="ui">
   <div id="chapter"></div>
-  <div id="counter"></div>
   <div id="progress"><i></i></div>
-  <div id="scrollhint"><span>往下滑，開始故事</span><i></i></div>
+  <div id="scrollhint"><span>點一下或往下滑，開始故事</span><i></i></div>
+  <button id="playBtn" aria-label="播放"><i>▶</i> 播放</button>
   <button id="helpBtn" aria-label="操作說明">?</button>
 </div>
 <div id="black" aria-hidden="true"></div>
@@ -45,6 +45,9 @@
   <div class="bar"><i></i></div>
   <p>點一下，開始故事</p>
 </div>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrambleTextPlugin.min.js"></script>
+<script>window.gsap && window.ScrambleTextPlugin && gsap.registerPlugin(ScrambleTextPlugin);</script>
 <script type="module" src="assets/app.js"></script>
 </body>
 </html>

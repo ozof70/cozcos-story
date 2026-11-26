@@ -14,7 +14,18 @@
 - `assets/app.js` — 捲動引擎、打字機對白框、話數過場
 - `assets/style.css` — 動畫風排版
 
+- `assets/compositor.js` — WebGL 合成器：gl-transitions 轉場 + 色差、底片顆粒、暗角
+- `assets/vendor/` — Lenis（平滑捲動，MIT）、GSAP + ScrambleText（免費授權）、gl-transitions 子集（MIT）
+
 純靜態網站，不需要 build。
+
+## 轉場與致謝
+場景轉場來自 [gl-transitions](https://gl-transitions.com)（MIT）：CloudDive、RainPuddle、EyeBlink、GlitterDissolve、Nightfall、WhipPan、SpeedLines、SkyLanterns、LightningFlash、LensFlare、ComicPanels、BloomDissolve、Blossom、Halftone、WatercolorDissolve、CardDeal、SplitFlap 等（作者 gre 等）；WaterDrop（Paweł Płóciennik）、BookFlip（hong）、FilmBurn（Anastasia Dunbar）。
+
+## 簡報操作
+- 點一下畫面／→／空白鍵／簡報筆：下一段（動畫未播完時會排隊，不會跳過）
+- 點畫面左側／←：上一段
+- 右下角「播放」：自動逐段播放
 
 ## 本機預覽
 ```

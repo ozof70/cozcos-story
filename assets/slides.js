@@ -2,7 +2,6 @@
    COz Cos — 劇本（based on 築夢計畫書）
    Each slide: scene (canvas background), beats, html (overlay),
    lines (visual-novel dialog per beat), notes (speaker script).
-   ep: shows an anime eyecatch title card when the slide opens.
    ============================================================ */
 const img = (n) => `assets/img/${n}.webp`;
 
@@ -35,8 +34,8 @@ export const slides = [
 
 /* ───────────── EP1 ───────────── */
 {
-  ch: '第一話', ep: '偏鄉的第一名', title: '偏鄉的第一名', scene: 'countryside', tin: 'CloudDive', beats: 2,
-  html: `<div class="ep-corner" data-b="0"><b>第一話</b>偏鄉的第一名</div>`,
+  ch: '第一話', title: '偏鄉的第一名', scene: 'countryside', tin: 'CloudDive', beats: 2,
+  html: '',
   lines: [N('旁白', '故事的主角，是我們的創辦人沂萱。她在偏鄉長大，成績總是名列前茅。', 'happy'), N('旁白', '國中那年，她離開家鄉，進城讀書。')],
   notes: ['我們的故事從一個偏鄉女孩開始。她從小名列前茅。', '國中那年，她離開家鄉，到城市求學。'],
 },
@@ -54,8 +53,8 @@ export const slides = [
 
 /* ───────────── EP2 ───────────── */
 {
-  ch: '第二話', ep: '相遇', title: '相遇', scene: 'encounter', tin: 'EyeBlink', beats: 3,
-  html: `<div class="ep-corner" data-b="0"><b>第二話</b>相遇</div>`,
+  ch: '第二話', title: '相遇', scene: 'encounter', tin: 'EyeBlink', beats: 3,
+  html: '',
   lines: [
     N('旁白', '直到某一天，她遇見了動漫，和 Cosplay。', 'surprise'),
     N('沂萱', '為了成為那個角色……我第一次，主動向陌生人請教。'),
@@ -76,9 +75,8 @@ export const slides = [
 
 /* ───────────── EP3 ───────────── */
 {
-  ch: '第三話', ep: '深夜的地下黨', title: '深夜的地下黨', scene: 'midnight', tin: 'Nightfall', beats: 3,
+  ch: '第三話', title: '深夜的地下黨', scene: 'midnight', tin: 'Nightfall', beats: 3,
   html: `
-  <div class="ep-corner" data-b="0"><b>第三話</b>深夜的地下黨</div>
   <div class="bubble shout-b abs d1" data-b="1" style="left:900px;top:430px">玩 Cosplay？不務正業啦。</div>
   <div class="bubble shout-b abs d3" data-b="1" style="left:1080px;top:560px">那個沒有未來。</div>
   <div class="bubble shout-b abs d5" data-b="1" style="left:860px;top:660px">玩這個就不讀書了吧？</div>`,
@@ -125,8 +123,8 @@ export const slides = [
 
 /* ───────────── EP4 ───────────── */
 {
-  ch: '第四話', ep: '美人魚', title: '美人魚', scene: 'underwater', tin: 'WaterDrop', beats: 3,
-  html: `<div class="ep-corner" data-b="0"><b>第四話</b>美人魚</div>`,
+  ch: '第四話', title: '美人魚', scene: 'underwater', tin: 'WaterDrop', beats: 3,
+  html: '',
   lines: [
     N('客人', '小時候難過時，我會看動畫裡的美人魚，靠唱歌打敗壞人。她們是陪我長大的英雄。'),
     N('旁白', '多年後，她已經出社會工作。透過 COz Cos，第一次真正成為了那個角色。'),
@@ -147,9 +145,8 @@ export const slides = [
 
 /* ───────────── EP5 ───────────── */
 {
-  ch: '第五話', ep: '三道門檻', title: '三道門檻', scene: 'boss', tin: 'LightningFlash', beats: 4,
+  ch: '第五話', title: '三道門檻', scene: 'boss', tin: 'LightningFlash', beats: 4,
   html: `
-  <div class="ep-corner" data-b="0"><b>第五話</b>三道門檻</div>
   <div class="abs center" style="left:0;right:0;top:90px"><p class="warn" data-b="0">⚠ WARNING ⚠　「想試試看」與「真的做得到」之間</p></div>
   <div class="bosses">
     <div class="boss d1" data-b="1"><div class="bn">BOSS 1</div><h3>資訊之牆</h3><div class="hp"><i></i></div><p>服裝、假髮、妝娘、攝影全都分散，品質與尺寸難判斷，還怕被騙。</p></div>
@@ -162,9 +159,8 @@ export const slides = [
 
 /* ───────────── EP6 ───────────── */
 {
-  ch: '第六話', ep: 'COz Cos 誕生', title: 'COz Cos 誕生', scene: 'shinkai', tin: 'LensFlare', tinParams: { color: [1, .62, .82] }, beats: 3,
+  ch: '第六話', title: 'COz Cos 誕生', scene: 'shinkai', tin: 'LensFlare', tinParams: { color: [1, .62, .82] }, beats: 3,
   html: `
-  <div class="ep-corner light" data-b="0"><b>第六話</b>COz Cos 誕生</div>
   <div class="logo-badge" data-b="1"><img src="${img('logo')}" alt="COz Cos logo"></div>
   <div class="abs center" data-b="1" style="left:0;right:0;top:470px">
     <h1 class="brand split">COz Cos</h1>
@@ -227,13 +223,12 @@ export const slides = [
 
 /* ───────────── EP7 ───────────── */
 {
-  ch: '第七話', ep: '戰績報告', title: '戰績報告', scene: 'status', tin: 'Halftone', tinParams: { paper: [1, .96, .98, 1] }, beats: 2,
+  ch: '第七話', title: '戰績報告', scene: 'status', tin: 'Halftone', tinParams: { paper: [1, .96, .98, 1] }, beats: 2,
   html: (() => {
     const v = [25718, 45072, 66954, 22976, 109602, 133098], m = ['3月', '4月', '5月', '6月', '7月', '8月'];
     const X = (i) => 60 + i * 118, Y = (val) => 330 - val / 140000 * 290;
     const d = v.map((val, i) => `${i ? 'L' : 'M'}${X(i)},${Y(val)}`).join(' ');
     return `
-  <div class="ep-corner" data-b="0"><b>第七話</b>戰績報告</div>
   <div class="win abs" data-b="0" style="left:110px;top:130px;width:560px;height:560px">
     <div class="win-t">STATUS</div>
     <div class="stl">2026 年 3–8 月累計營收</div>
@@ -267,9 +262,8 @@ export const slides = [
 
 /* ───────────── EP8 ───────────── */
 {
-  ch: '第八話', ep: '一套衣服的旅程', title: '一套衣服的旅程', scene: 'cycle', tin: 'WatercolorDissolve', beats: 3,
+  ch: '第八話', title: '一套衣服的旅程', scene: 'cycle', tin: 'WatercolorDissolve', beats: 3,
   html: `
-  <div class="ep-corner light" data-b="0"><b>第八話</b>一套衣服的旅程</div>
   <div class="abs" style="left:110px;top:150px;width:640px">
     <div data-only="0" class="stack">
       <h2 class="anime-title sm dark-stroke split">我們的名字裡，<br>藏著一個<span class="gr2">分子</span>。</h2>
@@ -297,9 +291,8 @@ export const slides = [
 
 /* ───────────── EP9 ───────────── */
 {
-  ch: '第九話', ep: '夥伴', title: '夥伴', scene: 'party', tin: 'CardDeal', beats: 2,
+  ch: '第九話', title: '夥伴', scene: 'party', tin: 'CardDeal', beats: 2,
   html: `
-  <div class="ep-corner" data-b="0"><b>第九話</b>夥伴</div>
   <div class="abs center" style="left:0;right:0;top:100px"><div class="tag-line" data-b="0">PARTY MEMBERS</div></div>
   <div class="party">
     ${[['陳沂萱', 'CEO・妝娘', 'Lv.8', '妝容設計・營運規劃', [96, 80, 70], '#ff8fc0', img('founder')], ['張又心', '攝影・毛娘', 'Lv.5', '影像後製・假髮造型', [92, 88, 60], '#8fb4ff', ''], ['蕭志紘', 'COO・CTO', 'Lv.2', '標準化流程・系統・AI', [70, 95, 85], '#5fe0a0', ''], ['李欣芮', '行政・行銷', 'NEW', '客服・預約・社群', [80, 75, 90], '#ffd27a', '']].map(([n, r, lv, sk, st, c, ph], i) => `
@@ -316,7 +309,7 @@ export const slides = [
 
 /* ───────────── NEXT SEASON ───────────── */
 {
-  ch: '下一季預告', ep: '先把根扎穩', title: '下一季預告', scene: 'sunrise', tin: 'BookFlip', beats: 2,
+  ch: '下一季預告', title: '下一季預告', scene: 'sunrise', tin: 'BookFlip', beats: 2,
   html: `
   <div class="abs center" style="left:0;right:0;top:70px">
     <div class="tag-line" data-b="0">NEXT SEASON　✦　12 個月築夢計畫</div>

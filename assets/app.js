@@ -1,5 +1,4 @@
 import { scenes, overlays, drawArt, W, H } from './scenes.js';
-import { slides } from './slides.js';
 import { createCompositor } from './compositor.js';
 import Lenis from './vendor/lenis.mjs';
 
@@ -10,6 +9,23 @@ import Lenis from './vendor/lenis.mjs';
    background cross-fades, slide fades, reveals and dialog.
    ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- language: ?lang=en|zh, else the last choice, else 中文 ---------- */
+const INIT_HASH = location.hash;   // where to resume (e.g. after switching language)
+const qLang = new URLSearchParams(location.search).get('lang');
+const LANG = (qLang || localStorage.getItem('cozcos-lang') || 'zh') === 'en' ? 'en' : 'zh';
+localStorage.setItem('cozcos-lang', LANG);
+const { slides } = await import(LANG === 'en' ? './slides.en.js' : './slides.js');
+const UI = {
+  zh: { play: '播放', pause: '暫停', hint: '點一下或往下滑，開始故事', other: 'EN', part: '段落',
+    help: [['下一段', '點一下畫面 / → / 空白鍵 / 簡報筆'], ['上一段', '點畫面左側 / ←'], ['自由瀏覽', '滑鼠滾輪 / 觸控板 / 手指滑動'], ['播放 / 暫停', '右下角按鈕 或 A'], ['語言', '右上角 中文 / EN'], ['全螢幕', 'F'], ['講者備忘稿', 'N'], ['所有場景', 'O'], ['黑幕', 'B'], ['開頭 / 結尾', 'Home / End']] },
+  en: { play: 'Play', pause: 'Pause', hint: 'Click or scroll to begin', other: '中文', part: 'Part',
+    help: [['Next', 'Click / → / Space / presenter remote'], ['Back', 'Click left edge / ←'], ['Browse freely', 'Mouse wheel / trackpad / swipe'], ['Play / pause', 'Bottom-right button or A'], ['Language', 'Top-right 中文 / EN'], ['Full screen', 'F'], ['Speaker notes', 'N'], ['All scenes', 'O'], ['Black screen', 'B'], ['Start / end', 'Home / End']] },
+}[LANG];
+document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+document.body.classList.add('lang-' + LANG);
+if (LANG === 'en') document.title = 'COz Cos — Make Cosplay a dream anyone can start';
+const goLang = (l) => { localStorage.setItem('cozcos-lang', l); location.href = location.pathname + '?lang=' + l + (location.hash || '#1'); };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const BEAT_VH = 1.0; // screen heights of scroll per beat
@@ -100,9 +116,16 @@ function splitChars(node) {
   const walk = (n) => [...n.childNodes].forEach(c => {
     if (c.nodeType === 3) {
       const frag = document.createDocumentFragment();
-      [...c.textContent].forEach(ch => {
-        if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); return; }
-        const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = ch; frag.appendChild(s);
+      // Latin words stay together (no mid-word line breaks); CJK characters animate one by one
+      c.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); return; }
+        const latin = /[A-Za-z0-9]/.test(tok);
+        const host = latin ? Object.assign(document.createElement('span'), { className: 'w' }) : frag;
+        [...tok].forEach(ch => {
+          const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = ch; host.appendChild(s);
+        });
+        if (latin) frag.appendChild(host);
       });
       c.replaceWith(frag);
     } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
@@ -152,7 +175,7 @@ function say(line, delay = 0) {
   clearTimeout(typeTimer); typing = false;
   if (!line) { vn.classList.remove('on'); return; }
   typing = true;
-  const narr = line.who === '旁白';
+  const narr = line.who === '旁白' || line.who === 'Narrator';
   vn.classList.add('on'); vn.classList.toggle('narr', narr);
   vnName.textContent = line.who; fullText = line.text; vnText.textContent = ''; vn.classList.remove('done');
   let i = 0;
@@ -164,12 +187,6 @@ function say(line, delay = 0) {
   typeTimer = setTimeout(step, delay + 250);
 }
 
-/* episode eyecatch */
-const eye = $('#eyecatch');
-function eyecatch(s) {
-  eye.querySelector('.ec-no').textContent = s.ch; eye.querySelector('.ec-ti').textContent = s.ep;
-  eye.classList.remove('run'); void eye.offsetWidth; eye.classList.add('run');
-}
 
 /* ============================================================
    SCROLL → STORY
@@ -198,17 +215,14 @@ function update(pp) {
     if (pp < a && o < .3) setSlideBeat(i, -1); else setSlideBeat(i, lb);
   });
 
-  // active beat → dialog, eyecatch, labels
+  // active beat → dialog, notes, url
   const ab = clamp(Math.floor(pp + .2), 0, TOTAL - 1);
   if (ab !== active) {
     const prevSlide = active >= 0 ? beatList[active].i : -1;
     active = ab;
     const { i, b } = beatList[ab], s = slides[i];
-    let delay = 0;
-    if (i !== prevSlide && s.ep && i > prevSlide && b === 0) { eyecatch(s); delay = 1300; els[i].style.setProperty('--d0', delay + 'ms'); }
-    say(s.lines && s.lines[b], delay);
-    $('#chapter').textContent = s.ch + (s.ep ? '　' + s.ep : '');
-    history.replaceState(null, '', `#${i + 1}` + (b ? `.${b + 1}` : ''));
+    say(s.lines && s.lines[b], 0);
+    if (started) history.replaceState(null, '', location.pathname + location.search + `#${i + 1}` + (b ? `.${b + 1}` : ''));
     updateNotes();
   }
   progress.style.transform = `scaleX(${(pp / (TOTAL - 1)).toFixed(4)})`;
@@ -241,11 +255,10 @@ function step(dir) {
   if (k === cur) return false;
   const A = beatList[cur], B = beatList[k];
   const cross = slides[A.i].scene !== slides[B.i].scene;
-  const ep = dir > 0 && slides[B.i].ep && B.b === 0;
   const dur = cross ? 2.6 : 1.3;
   target = k;
   lenis.scrollTo(k * vh * BEAT_VH, { duration: dur, easing: easeIO, lock: true, onComplete: () => { target = null; } });
-  lockUntil = performance.now() + dur * 1000 + (ep ? 1500 : 0) + 900;   // + text reveal time
+  lockUntil = performance.now() + dur * 1000 + 900;   // + text reveal time
   return true;
 }
 function request(dir) { if (ready()) step(dir); else pending = dir; }   // a too-fast click waits its turn
@@ -276,7 +289,7 @@ function panel(cls, html) { const d = document.createElement('div'); d.className
 function updateNotes() {
   if (!notesEl || active < 0) return;
   const { i, b } = beatList[active], s = slides[i], n = Array.isArray(s.notes) ? (s.notes[b] || '') : s.notes;
-  notesEl.innerHTML = `<p>${n}</p><div class="meta">${i + 1} / ${slides.length}<br>段落 ${b + 1} / ${s.beats}<br>${s.title}</div>`;
+  notesEl.innerHTML = `<p>${n}</p><div class="meta">${i + 1} / ${slides.length}<br>${UI.part} ${b + 1} / ${s.beats}<br>${s.title}</div>`;
 }
 function toggleNotes() { if (notesEl) { notesEl.remove(); notesEl = null; document.body.classList.remove('has-notes'); } else { notesEl = panel('notes', ''); document.body.classList.add('has-notes'); updateNotes(); } }
 function toggleOverview() {
@@ -288,7 +301,7 @@ function toggleOverview() {
 }
 function toggleHelp() {
   if (helpEl) { helpEl.remove(); helpEl = null; return; }
-  helpEl = panel('help', [['下一段', '點一下畫面 / → / 空白鍵 / 簡報筆'], ['上一段', '點畫面左側 / ←'], ['自由瀏覽', '滑鼠滾輪 / 觸控板 / 手指滑動'], ['播放 / 暫停', '右下角按鈕 或 A'], ['全螢幕', 'F'], ['講者備忘稿', 'N'], ['所有場景', 'O'], ['黑幕', 'B'], ['開頭 / 結尾', 'Home / End']].map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''));
+  helpEl = panel('help', UI.help.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join(''));
   helpEl.addEventListener('click', e => e.stopPropagation());
 }
 let toastT;
@@ -297,7 +310,7 @@ $('#helpBtn').addEventListener('click', e => { e.stopPropagation(); toggleHelp()
 const playBtn = $('#playBtn');
 function setAuto(on) {
   auto = on; autoHold = 0;
-  playBtn.classList.toggle('on', on); playBtn.innerHTML = on ? '<i>❚❚</i> 暫停' : '<i>▶</i> 播放';
+  playBtn.classList.toggle('on', on); playBtn.innerHTML = on ? `<i>❚❚</i> ${UI.pause}` : `<i>▶</i> ${UI.play}`;
   if (on && !started) start();
 }
 const toggleAuto = () => setAuto(!auto);
@@ -337,12 +350,22 @@ addEventListener('resize', () => { const k = readP(); layout(); scrollToBeat(k, 
    ============================================================ */
 let started = false;
 const loader = $('#loader');
-loader.addEventListener('click', () => start());
+loader.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.lang === LANG) start(); else goLang(b.dataset.lang); }));
+loader.querySelector(`[data-lang="${LANG}"]`).classList.add('cur');
+playBtn.innerHTML = `<i>▶</i> ${UI.play}`;
+$('#scrollhint span').textContent = UI.hint;
+const langBtn = $('#langBtn'); langBtn.textContent = UI.other;
+langBtn.addEventListener('click', (e) => { e.stopPropagation(); goLang(LANG === 'en' ? 'zh' : 'en'); });
 function start() {
   if (started || !loader.classList.contains('ready')) return;
   started = true; loader.classList.add('gone'); document.body.classList.add('started');
-  const m = location.hash.match(/^#(\d+)(?:\.(\d+))?/);
-  if (m) { const i = clamp(+m[1] - 1, 0, slides.length - 1); scrollToBeat(starts[i] + clamp((+m[2] || 1) - 1, 0, slides[i].beats - 1), false); pSmooth = readP(); }
+  const m = INIT_HASH.match(/^#(\d+)(?:\.(\d+))?/);
+  if (m) {
+    const i = clamp(+m[1] - 1, 0, slides.length - 1), k = starts[i] + clamp((+m[2] || 1) - 1, 0, slides[i].beats - 1);
+    // the page only becomes scrollable once body.started applies, so jump two frames later
+    const jump = () => { if (lenis.resize) lenis.resize(); window.scrollTo(0, k * vh * BEAT_VH); lenis.scrollTo(k * vh * BEAT_VH, { immediate: true, force: true }); pSmooth = readP(); };
+    requestAnimationFrame(() => requestAnimationFrame(jump));
+  }
 }
 (async function boot() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -356,5 +379,5 @@ function start() {
   if (comp) comp.warm([...new Set(slides.map(s => s.tin).filter(Boolean)), 'Fade']);
   bar.style.width = '100%';
   loader.classList.add('ready');
-  if (location.hash.length > 1) start();
+  if (INIT_HASH.length > 1) start();
 })();

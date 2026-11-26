@@ -23,6 +23,8 @@ python -m http.server 8000
 打開 http://localhost:8000
 
 ## 部署
-GitHub Pages 或 Vercel 皆可（根目錄即網站）。自訂網域例如 `story.cozcos.com`：
-- GitHub Pages：在 repo 放 `CNAME`（內容 `story.cozcos.com`），DNS 加 CNAME `story` → `<帳號>.github.io`
-- Vercel：專案設定加網域，DNS 加 CNAME `story` → `cname.vercel-dns.com`
+正式網址：https://cozcos.com/slides
+
+部署方式：把本專案的 `index.html` 與 `assets/` 複製到官網 repo `ozof70/coz-cos-website` 的 `slides/` 資料夾，
+並在 `slides/index.html` 的 `<head>` 加上 `<base href="/slides/">`（避免與官網 `/assets` 衝突）。
+推送官網 `main` 會自動觸發 Netlify 部署，請依官網 AGENTS.md 的部署節奏整批更新。

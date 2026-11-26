@@ -62,9 +62,12 @@ a.live{color:inherit}
 /* eyecatch */
 #eyecatch{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;visibility:hidden}
 #eyecatch.run{visibility:visible;animation:ecv 1.9s linear forwards}
+#eyecatch::before{content:"";position:absolute;inset:0;background:linear-gradient(170deg,var(--pink) 0 38%,#fff 38% 70%,#7b5cff 70%);opacity:0}
+#eyecatch.run::before{animation:ecbg 1.9s var(--ease) forwards}
+@keyframes ecbg{0%,14%{opacity:0}26%,70%{opacity:1}84%,100%{opacity:0}}
 @keyframes ecv{0%,99%{visibility:visible}100%{visibility:hidden}}
-.slab{position:absolute;left:-30%;width:160%;height:40%;transform:translateX(-110%) skewY(-8deg)}
-.s1{top:-6%;background:var(--pink)}.s2{top:28%;background:#fff}.s3{top:64%;background:#7b5cff}
+.slab{position:absolute;left:-60%;width:220%;transform:translateX(-110%) skewY(-8deg)}
+.s1{top:-60%;height:96%;background:var(--pink)}.s2{top:30%;height:42%;background:#fff}.s3{top:66%;height:100%;background:#7b5cff}
 #eyecatch.run .slab{animation:slab 1.9s var(--ease) forwards}
 #eyecatch.run .s2{animation-delay:.06s}#eyecatch.run .s3{animation-delay:.12s}
 @keyframes slab{0%{transform:translateX(-110%) skewY(-8deg)}25%,72%{transform:translateX(0) skewY(-8deg)}100%{transform:translateX(110%) skewY(-8deg)}}

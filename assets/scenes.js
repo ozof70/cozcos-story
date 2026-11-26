@@ -511,3 +511,37 @@ export const scenes = {
 };
 const bitCache = {};
 function makeBitsCache(k, n) { return bitCache[k] || (bitCache[k] = makeBits(n, k.length * 13)); }
+
+/* ============================================================
+   OVERLAYS — animated effects only, drawn on top of illustrated
+   art (assets/art/<scene>.webp) when it exists.
+   ============================================================ */
+export const overlays = {
+  night() { const B = makeBits(40, 9); return (g, t) => { shootingStars(g, t); drawSparkles(g, B, t, { color: '#ffe6f3', a: .7, size: 10 }); }; },
+  countryside() { const B = makeBits(26, 5); return (g, t) => drawSparkles(g, B, t, { color: '#fff3dc', a: .5, size: 9 }); },
+  cityRain() { const R = makeRain(520, 3); return (g, t) => drawRain(g, R, t, .5); },
+  encounter() { const B = makeBits(80, 12); return (g, t) => drawSparkles(g, B, t, { color: '#ffe3f2', size: 15, rise: .6 }); },
+  henshin() { const P = makePetals(60, 8), B = makeBits(90, 33); return (g, t) => { drawPetals(g, P, t, .85); drawSparkles(g, B, t, { color: '#fff', size: 16 }); }; },
+  midnight() { const B = makeBits(30, 18, [-300, -200, 1900, 380]); return (g, t) => drawSparkles(g, B, t, { color: '#fff', a: .6, size: 7 }); },
+  taipei() { const B = makeBits(24, 23); return (g, t) => drawSparkles(g, B, t, { color: '#fff3dc', a: .5, size: 8 }); },
+  victory() { const B = makeBits(60, 5); return (g, t) => { speedLines(g, 1150, 450, t, { color: 'rgba(255,250,230,.35)', n: 60, inner: 420 }); drawSparkles(g, B, t, { color: '#fff5d6', size: 14 }); }; },
+  underwater() { const B = makeBits(70, 41), C = makeBits(30, 2); return (g, t) => { drawBubbles(g, B, t, .55); drawSparkles(g, C, t, { color: '#fff', size: 9, a: .6 }); }; },
+  dawnLanterns() { const L = makeBits(40, 66, [-200, 300, 1800, 1100]); return (g, t) => drawLanterns(g, L, t, .8); },
+  boss() { return (g, t, { E }) => { const f = lightning(g, t); if (f) { g.fillStyle = `rgba(230,210,255,${f * .25})`; g.fillRect(E.x0, E.y0, E.x1 - E.x0, E.y1 - E.y0); } }; },
+  shinkai() { const P = makePetals(70, 2), B = makeBits(30, 4); return (g, t) => { drawPetals(g, P, t, .95); drawSparkles(g, B, t, { color: '#fff', size: 13, a: .8 }); }; },
+  quest() { const B = makeBits(30, 8); return (g, t) => drawSparkles(g, B, t, { color: '#fff', size: 11, a: .6 }); },
+  gallery() { const P = makePetals(90, 17); return (g, t) => drawPetals(g, P, t); },
+  status() { return (g, t) => shootingStars(g, t, 3); },
+  cycle() { const P = makePetals(40, 5), L = makePetals(40, 6); return (g, t) => { drawPetals(g, P, t, .8); drawPetals(g, L, t * .8, .8, ['#a8e6a1', '#79cf8a', '#d8f5b0']); }; },
+  party() { return () => { }; },
+  sunrise() { const B = makeBits(30, 1); return (g, t) => drawSparkles(g, B, t, { color: '#fff8e0', size: 10, a: .6 }); },
+  shop() { const B = makeBits(40, 7); return (g, t) => drawSparkles(g, B, t, { color: '#ffe9b8', size: 10, a: .6 }); },
+};
+/* draw an illustration to cover the visible extent, with a slow parallax drift */
+export function drawArt(g, img, t, E) {
+  const w = E.x1 - E.x0, h = E.y1 - E.y0;
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * 1.05;
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  const dx = E.x0 + (w - dw) / 2 + Math.sin(t * .05) * w * .012, dy = E.y0 + (h - dh) / 2 + Math.cos(t * .043) * h * .01;
+  g.drawImage(img, dx, dy, dw, dh);
+}

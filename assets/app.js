@@ -1,4 +1,4 @@
-import { scenes, W, H } from './scenes.js';
+import { scenes, overlays, drawArt, W, H } from './scenes.js';
 import { slides } from './slides.js';
 import { createCompositor } from './compositor.js';
 import Lenis from './vendor/lenis.mjs';
@@ -29,7 +29,25 @@ const cA = document.createElement('canvas'), gA = cA.getContext('2d');
 const cB = document.createElement('canvas'), gB = cB.getContext('2d');
 let dpr = 1, cover = 1, ox = 0, oy = 0, E = { x0: 0, y0: 0, x1: W, y1: H }, vh = innerHeight;
 const sceneCache = {}, sceneState = {};
-const getScene = (name) => sceneCache[name] || (sceneCache[name] = scenes[name]());
+const ART = {};   // scene name -> loaded illustration (assets/art/<scene>.webp, listed in manifest.json)
+const getScene = (name) => sceneCache[name] || (sceneCache[name] = (() => {
+  const drawn = scenes[name](), fx = overlays[name] ? overlays[name]() : null;
+  return (ctx, t, st) => {
+    const img = ART[name];
+    if (!img) return drawn(ctx, t, st);
+    drawArt(ctx, img, t, st.E);
+    if (fx) fx(ctx, t, st);
+  };
+})());
+async function loadArt() {
+  try {
+    const list = await (await fetch('assets/art/manifest.json', { cache: 'no-cache' })).json();
+    await Promise.all(list.map(f => new Promise(r => {
+      const name = f.replace(/\.[a-z]+$/i, ''); if (!scenes[name]) return r();
+      const im = new Image(); im.onload = () => { ART[name] = im; r(); }; im.onerror = r; im.src = 'assets/art/' + f;
+    })));
+  } catch (e) { /* no art yet: drawn scenes are used */ }
+}
 
 function layout() {
   const w = innerWidth, h = innerHeight; vh = h;
@@ -334,6 +352,7 @@ function start() {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3500))]); } catch (e) { }
   bar.style.width = '70%';
   await Promise.all(['hero', 'before', 'after', 'logo', 'founder'].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `assets/img/${n}.webp`; })));
+  await loadArt();
   if (comp) comp.warm([...new Set(slides.map(s => s.tin).filter(Boolean)), 'Fade']);
   bar.style.width = '100%';
   loader.classList.add('ready');

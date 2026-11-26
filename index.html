@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>COz Cos — 讓 Cosplay 成為每個人都能開始的夢</title>
+<meta name="description" content="一個關於「成為」的故事。COz Cos：不管幾歲，用最輕鬆的方式，變成夢想中的角色。">
+<meta name="theme-color" content="#0b0f12">
+<meta property="og:title" content="COz Cos — 讓 Cosplay 成為每個人都能開始的夢">
+<meta property="og:description" content="Bring Your Character to Life. 一個關於「成為」的故事。">
+<meta property="og:image" content="assets/img/hero.webp">
+<link rel="icon" href="assets/img/coz-green-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<div id="track" aria-hidden="true"></div>
+<div id="viewport"><main id="frame" aria-live="polite"></main></div>
+
+<div id="vn" aria-live="polite">
+  <div class="name"></div>
+  <div class="text"></div>
+  <div class="caret">▼</div>
+</div>
+
+<div id="eyecatch" aria-hidden="true">
+  <div class="slab s1"></div><div class="slab s2"></div><div class="slab s3"></div>
+  <div class="ec-in"><div class="ec-no"></div><div class="ec-ti"></div></div>
+</div>
+
+<div id="ui">
+  <div id="chapter"></div>
+  <div id="counter"></div>
+  <div id="progress"><i></i></div>
+  <div id="scrollhint"><span>往下滑，開始故事</span><i></i></div>
+  <button id="helpBtn" aria-label="操作說明">?</button>
+</div>
+<div id="black" aria-hidden="true"></div>
+<div id="loader">
+  <img src="assets/img/logo-white.webp" alt="COz Cos" class="lg">
+  <div class="bar"><i></i></div>
+  <p>點一下，開始故事</p>
+</div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
